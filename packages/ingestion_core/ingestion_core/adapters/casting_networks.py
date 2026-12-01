@@ -33,12 +33,12 @@ from ingestion_core.parsing.text_normalize import (
 )
 from ingestion_core.types import ParsedDigest, ParsedPosting, ParsedRole
 
-# The emails print deadlines without a timezone, in the timezone set on the recipient's
-# Casting Networks account, which for this account is Hawaii-Aleutian (observes DST).
-# Evidence (2026-11-24): the email's "November 30, 2026, 4:00am" shows as 9:00am EST in
-# the app; across 38 emails a midnight-Eastern deadline prints as 7:00pm both before and
-# after the Nov 1 DST change, which fits America/Adak and not Pacific/Honolulu.
-# If the account's timezone setting changes, this must change with it.
+# The emails print deadlines without a timezone, in Hawaii-Aleutian time (observes DST).
+# This is not the account's timezone setting: the account is set to Eastern, yet the
+# email's "November 30, 2026, 4:00am" shows as 9:00am EST in the app, and across 38 emails
+# a midnight-Eastern deadline prints as 7:00pm both before and after the Nov 1 DST
+# change, which fits America/Adak and not Pacific/Honolulu. Calibrated against the app,
+# so re-check it there (not against the account setting) if deadlines ever look off.
 DEADLINE_TZ = ZoneInfo("America/Adak")
 DEADLINE_LABEL = "submissions due"
 _DEADLINE_FORMAT = "%B %d, %Y, %I:%M%p"

@@ -1,33 +1,45 @@
 # my-castings
 
-A personal casting-call aggregator for actors. Backstage and Casting Networks already email
-digest alerts ("here are N new roles for you"); this project turns those emails into a
-structured feed of roles, matches each role against a single artist profile (playing age,
-gender, location), and tracks what you've saved, applied to, or dismissed.
+A personal casting-call aggregator for actors. Backstage, Casting Networks and Actors
+Access already email alerts ("here are N new roles for you"); this project turns those
+emails into a structured feed of roles, matches each role against a single artist profile
+(playing age, gender, location), and tracks what you've saved, applied to, or dismissed.
+It also keeps the actor's headshots, reels, self-tapes, resume and social links in one
+place.
 
-Single-user v1. Built on AWS end to end, with a typed API, a pluggable parser per casting
-source, and infrastructure as code.
+Single-user v1, live at <https://allcastings.fyi>. Built on AWS end to end, with a typed
+API, a pluggable parser per casting source, and infrastructure as code.
 
 ## Status
+
+v1 is complete and in daily use. Every stack except the optional `GitHubDeploy` is
+deployed, and new casting emails flow from Gmail to the dashboard without manual steps.
 
 | Phase | Scope | State |
 |---|---|---|
 | 0 | Prove a sender's DKIM survives the Gmail-forward → SES hop | ✅ Done: 32/32 forwarded digests passed |
 | 1a | Local skeleton: parsers, schema, matching, API, seed (no AWS) | ✅ Done |
 | 1e | Casting Networks parser | ✅ Done |
-| — | Actors Access parser | 🟡 Provisional: built from a manual forward, awaiting an auto-forwarded email |
-| 1b | AWS infrastructure (CDK) + deploy the API | 🟡 All stacks written and tested; only `Guardrails` deployed |
-| 1c | React frontend, media uploads (presigned S3) | ✅ Done locally (media on a local S3 stand-in); hosting comes with 1b |
-| 1d | Wire the live email pipeline (S3 → Lambda → RDS) | 🟡 Written and tested locally (real Lambda image); not deployed |
+| — | Actors Access parser | ✅ Done: built from auto-forwarded emails, which pass DKIM for `actorsaccess.com` |
+| 1b | AWS infrastructure (CDK) + deploy the API | ✅ Deployed (first deploy 2026-11-27) |
+| 1c | React frontend, media library (presigned S3) | ✅ Deployed |
+| 1d | Live email pipeline (SES → S3 → Lambda → RDS) | ✅ Deployed; past emails backfilled (85 emails, 1,373 roles, no failures) |
+| — | Automatic deploys from GitHub | ⏸ Written (`deploy.yml`, `GitHubDeploy` stack) but off; releases are run by hand |
 
-### Implemented so far
+Not planned for v1: more than one user, paid subscriptions, and merging the same project
+when two sources list it (see `TODOS.md`).
+
+### What it does
 
 - **Email parsing (`packages/ingestion_core`)**
-  - Backstage and Casting Networks digest parsers, built and tested against real
+  - Backstage, Casting Networks and Actors Access parsers, built and tested against real
     forwarded emails. Casting Networks sends one card per role; the parser groups them
     back into one posting per project and reads each role's submission deadline.
-  - Actors Access parser (provisional): one posting per breakdown, with type, union
-    status, location, gender and age.
+  - Actors Access: one posting per breakdown, with type, union status, location, gender
+    and age. When a casting director writes the age and gender as prose ("(20s-30s,
+    Woman) An aspiring designer...") instead of filling in Actors Access's fields, they
+    are read best-effort from its opening; anything unclear stays open, so a role is
+    never hidden by a guess.
   - Pay, as the source prints it, for Backstage and Casting Networks roles.
   - Sender verification from SES's `Authentication-Results` header. Only the topmost,
     SES-written header is trusted, and a sender counts as verified only on an aligned
@@ -65,12 +77,10 @@ source, and infrastructure as code.
     social links. Files upload straight from the browser to S3 through signed forms
     that pin type and size; reels and self-tapes can also be links. Items are marked
     current or archived, and a sweep cleans up uploads that never finished.
-- **Tests:** about 350 tests covering parsers, verification, migrations, reconciliation,
-  matching, sweeps, auth, every endpoint (media against an in-memory S3), and every
-  page (Vitest).
-
-**Deployed so far:** only the cost budget. Everything else, including CI/CD, is written
-and tested; see the deploy runbook below.
+- **Tests:** about 415 tests covering parsers, verification, migrations, reconciliation,
+  matching, sweeps, auth, the Lambda handler, every endpoint (media against an in-memory
+  S3), every page (Vitest), and the CDK stacks. A guard test fails if a real email saved
+  as a fixture still carries personal tokens or addresses.
 
 ## Architecture
 
@@ -98,15 +108,11 @@ flowchart TD
     spa -->|HTTPS JSON + session cookie| api
     browser -->|presigned PUT/GET| media
 
-    classDef done fill:#d4edda,stroke:#2e7d32,color:#1b3d1f
-    classDef planned fill:#f4f4f4,stroke:#999,color:#555,stroke-dasharray: 4 3
-    class gmail,ses done
-    class raw,lambda,rds,api,sweep,spa,media planned
 ```
 
-Green parts are live today: SES receiving and the Gmail forward from Phase 0 (delivering
-to a scratch bucket). Dashed parts are planned AWS resources. Their application code
-(ingestion, matching, sweep, API) already runs locally against Docker Postgres.
+Everything shown is deployed. CloudFront serves the SPA and forwards `/api/*` to the load
+balancer, which is omitted above for brevity. The Phase 0 scratch bucket still receives a
+second copy of each email, as a source of real samples for parser work.
 
 **How one email flows through the system**
 
@@ -131,9 +137,9 @@ to a scratch bucket). Dashed parts are planned AWS resources. Their application 
 | Auth | scrypt (stdlib `hashlib`), PyJWT session cookie |
 | Testing / lint | pytest, FastAPI TestClient, ruff |
 | Local infra | Docker Compose: Postgres, and RustFS as an S3-compatible stand-in for media |
-| AWS (planned) | SES, S3, Lambda, RDS, ECS Fargate + ALB, CloudFront, EventBridge, SSM, Route 53, all defined in CDK (Python) |
+| AWS | SES, S3, Lambda, RDS, ECS Fargate + ALB, CloudFront, EventBridge + Scheduler, SSM, Secrets Manager, Route 53, ACM, all defined in CDK (Python) |
 | Frontend | React 19 + TypeScript, Vite, React Router, TanStack Query, CSS modules; Vitest + Testing Library |
-| CI/CD (planned) | GitHub Actions with OIDC deploy role |
+| CI/CD | GitHub Actions: CI and security checks on every push; a deploy workflow with an OIDC role, written but off |
 
 ## Repository layout
 
@@ -144,11 +150,13 @@ my-castings/
 ├── docker/postgres-init.sql    creates the test database
 ├── infra/                      AWS CDK app (Python): every AWS resource as code
 │   ├── app.py                  entry point; stacks pinned to us-east-1, cdk-nag checks
-│   ├── my_castings_infra/      one module per stack: guardrails, network, data, app, web
+│   ├── my_castings_infra/      one module per stack: guardrails, network, data, app, web,
+│   │                           ingestion, github_deploy
 │   ├── tests/                  CDK assertion tests (and the CloudFront functions, run in Node)
 │   └── package.json            pins the CDK CLI (`npx cdk ...`)
 ├── .github/                    CI, security and deploy workflows; Dependabot config
 ├── scripts/aws/                create_app_secrets, run_migration, deploy_web, backfill_emails
+├── scripts/scrub_fixture.py    strips personal data from a real email before it becomes a fixture
 ├── Dockerfile                  the API image (also runs migrations and the daily sweep)
 │
 ├── packages/ingestion_core/    pure-Python parsing, no DB or AWS; shared by API and Lambda
@@ -159,12 +167,12 @@ my-castings/
 │   │   │   ├── base.py         CastingSourceAdapter interface: one class per source
 │   │   │   ├── backstage.py    Backstage digest parser
 │   │   │   ├── casting_networks.py  Casting Networks digest parser
-│   │   │   ├── actors_access.py     Actors Access notification parser (provisional)
+│   │   │   ├── actors_access.py     Actors Access notification parser
 │   │   │   └── registry.py     sender -> adapter (none / one / ambiguous)
 │   │   └── parsing/            MIME helpers, "Posted 2 days ago" parsing, text/gender/
 │   │                           age/location normalization
 │   └── tests/
-│       └── fixtures/           real post-forward .eml captures (Backstage, Casting Networks)
+│       └── fixtures/           real forwarded .eml captures from all three sources, scrubbed
 │
 └── apps/
     ├── web/                    React frontend (Vite); /api is proxied to the API in dev
@@ -192,7 +200,7 @@ my-castings/
     │   │   │   ├── media_store.py      S3: signed upload forms and view links
     │   │   │   ├── profile.py          single-row profile get/upsert
     │   │   │   ├── auth.py             password hashing, JWT, login rate limiter
-    │   │   │   └── raw_email_store.py  fetch original email (local dir now, S3 later)
+    │   │   │   └── raw_email_store.py  fetch the original email (S3, or a local dir in dev)
     │   │   ├── seed.py         local data: replay fixtures, create profile, run sweep
     │   │   └── sweeps.py       scheduled-task CLI: python -m app.sweeps run_once
     │   ├── tests/              DB-backed tests (run against my_castings_test)
@@ -211,7 +219,7 @@ my-castings/
 | Artist profile | `artist_profile` (one row; playing age range, gender labels, location, willing to travel) |
 | Matches and your actions | `saved_matches`: `status` new/saved/applied/dismissed, `match_reasons`, `user_note` |
 | Which sources exist | `casting_sources`, seeded by migration; each row pairs with an adapter's `source_key` |
-| Secrets | `apps/api/.env` locally (git-ignored); SSM Parameter Store in production |
+| Secrets | `apps/api/.env` locally (git-ignored); in production, SSM Parameter Store for the login hash and session key, and Secrets Manager for the database password RDS generates |
 
 ## Local setup
 
@@ -305,19 +313,20 @@ Stacks avoid CDK context lookups (availability zones are named in code), so ther
 | Deploy | `npx cdk deploy <Stack>` (always after reading the diff) |
 | Infra tests | `uv run pytest infra/tests` (from the repo root) |
 
-Deployed so far: `Guardrails` (a $100/month cost budget emailing at 50/80/100% of actual
-spend and 100% forecast; termination protection on).
-
 #### The stacks
+
+All are deployed except `GitHubDeploy`, which only matters for automatic deploys. Total
+is about $80/month, almost all of it the NAT gateway, the database and Fargate.
 
 | Stack | What | About per month |
 |---|---|---|
-| `Guardrails` | cost budget and alerts | free |
+| `Guardrails` | $100/month cost budget emailing at 50/80/100% of actual spend and 100% forecast | free |
 | `Network` | VPC across 2 AZs, 1 NAT gateway, S3 gateway endpoint, security groups | ~$37 |
 | `Data` | Postgres 16 (t4g.micro, single-AZ, 7-day backups, deletion protection), raw-email and media buckets; termination-protected, everything retained | ~$15 |
 | `App` | the API on Fargate (ARM, 0.25 vCPU) behind a load balancer that accepts only CloudFront; migrate and daily-sweep tasks | ~$25 |
 | `Web` | CloudFront at the domain: the frontend from a private bucket, `/api/*` to the load balancer | ~$1 |
 | `Ingestion` | SES rule to the raw-email bucket, EventBridge, the parsing Lambda, a dead-letter queue that emails an alert | ~free |
+| `GitHubDeploy` | GitHub OIDC provider and the deploy role (not deployed) | free |
 
 The browser only ever talks to `https://allcastings.fyi`; CloudFront sends `/api/*` to
 the load balancer (`origin.allcastings.fyi`) with a secret header, and the load balancer
@@ -349,6 +358,11 @@ you save it), and confirm the alert subscription email AWS sends to your budget 
 | API code | `run_migration.py` first if there's a new migration, then `npx cdk deploy App Ingestion` (both run the same code) |
 | Frontend | `uv run python scripts/aws/deploy_web.py` |
 | Login password | `uv run python scripts/aws/create_app_secrets.py --replace`, then redeploy `App` |
+| A parser | Release as API code, then press Reprocess on the affected emails in Needs attention |
+
+The ingestion Lambda logs one JSON line per email (status, source, roles created, new
+matches, error) to the `Ingestion-IngestLogs…` log group, a quick way to see what the
+last few emails did.
 
 ## CI/CD and dependency security (GitHub)
 
@@ -380,10 +394,16 @@ waits for the owner's approval. No AWS keys are stored in GitHub.
 
 ## Design notes
 
-The full plan lives outside the repo. Key decisions so far:
+The full plan lives outside the repo. Key decisions:
 
 - **DKIM is what verifies a sender.** SPF also passes after Gmail forwarding, but for
   Gmail's rewritten envelope domain, so it is never aligned and never counts.
+- **Parsers are built from real emails only.** Each one was written against captured
+  forwards and is tested against them, scrubbed of personal data first
+  (`scripts/scrub_fixture.py`), since the repository is public.
+- **Casting Networks deadlines are read as Hawaii-Aleutian time.** The emails print them
+  without a timezone, and not in the account's own timezone setting; the offset was
+  calibrated against the app across a daylight-saving change.
 - **Reprocessing updates rows in place, never delete-and-replace.** Roles are matched by
   (name, occurrence). A failed re-parse never deletes data, and roles you acted on are
   kept even if a re-parse no longer finds them.
