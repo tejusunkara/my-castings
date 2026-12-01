@@ -61,7 +61,10 @@ function toInput(profile: Profile | null): ProfileInput {
   return input;
 }
 
-const blankToNull = (value: string) => (value.trim() === "" ? null : value.trim());
+// Text is kept as typed (trimming on every keystroke would eat the space in "New York"
+// before the next word is typed) and trimmed once, on save.
+const blankToNull = (value: string) => (value.trim() === "" ? null : value);
+const trimOrNull = (value: string | null) => (value === null ? null : blankToNull(value.trim()));
 const numberOrNull = (value: string) => (value.trim() === "" ? null : Number(value));
 
 /** Starts from the profile as first loaded and keeps its own state after saving. */
@@ -89,14 +92,21 @@ function ProfileForm({ profile }: { profile: Profile | null }) {
         ? "The lower age can’t be above the upper one."
         : null;
   const stateError =
-    form.location_state && !/^[A-Za-z]{2}$/.test(form.location_state)
+    form.location_state && !/^[A-Za-z]{2}$/.test(form.location_state.trim())
       ? "Use the two-letter code, e.g. NY."
       : null;
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     if (rangeError || stateError) return;
-    save.mutate({ ...form, location_state: form.location_state?.toUpperCase() ?? null });
+    save.mutate({
+      ...form,
+      display_name: trimOrNull(form.display_name),
+      location_city: trimOrNull(form.location_city),
+      location_state: trimOrNull(form.location_state)?.toUpperCase() ?? null,
+      union_status: trimOrNull(form.union_status),
+      bio: trimOrNull(form.bio),
+    });
   }
 
   const extraGenders = form.genders.filter((g) => !GENDER_OPTIONS.includes(g));

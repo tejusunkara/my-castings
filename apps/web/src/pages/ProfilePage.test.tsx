@@ -46,6 +46,19 @@ describe("ProfilePage", () => {
     expect(lastPut(api)).toMatchObject({ location_city: "Queens", location_state: "NY" });
   });
 
+  it("keeps spaces between words and trims the ends on save", async () => {
+    const api = installMockApi({ profile: null });
+    renderApp("/profile");
+    const name = await screen.findByLabelText("Name");
+    await userEvent.type(name, "John Doe ");
+    await userEvent.type(screen.getByLabelText("City"), "New York");
+    expect(name).toHaveValue("John Doe ");
+    expect(screen.getByLabelText("City")).toHaveValue("New York");
+    await userEvent.click(screen.getByRole("button", { name: "Create profile" }));
+    expect(await screen.findByText("Saved. Matches are updated.")).toBeInTheDocument();
+    expect(lastPut(api)).toMatchObject({ display_name: "John Doe", location_city: "New York" });
+  });
+
   it("blocks a half-set or inverted age range", async () => {
     const api = installMockApi({ profile: makeProfile() });
     renderApp("/profile");
