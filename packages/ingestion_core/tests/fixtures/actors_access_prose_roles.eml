@@ -1,0 +1,347 @@
+Return-Path: <redacted+caf_=jobs=mail.allcastings.fyi@gmail.com>
+Received: from mail-pl1-f180.google.com (mail-pl1-f180.google.com
+ [209.85.214.180]) by inbound-smtp.us-east-1.amazonaws.com with SMTP id
+ akvvie6vdc97vbc0nlfki470b2sif15h7h4tnp81 for jobs@mail.allcastings.fyi; Mon,
+ 30 Nov 2026 15:06:53 +0000 (UTC)
+X-SES-Spam-Verdict: PASS
+X-SES-Virus-Verdict: PASS
+Received-SPF: pass (spfCheck: domain of _spf.google.com designates
+ 209.85.214.180 as permitted sender) client-ip=209.85.214.180;
+ envelope-from=redacted+caf_=jobs=mail.allcastings.fyi@gmail.com;
+ helo=mail-pl1-f180.google.com;
+Authentication-Results: amazonses.com; spf=pass (spfCheck: domain of
+ _spf.google.com designates 209.85.214.180 as permitted sender)
+ client-ip=209.85.214.180;
+ envelope-from=redacted+caf_=jobs=mail.allcastings.fyi@gmail.com;
+ helo=mail-pl1-f180.google.com; dkim=pass header.i=@actorsaccess.com;
+ dmarc=pass header.from=actorsaccess.com;
+X-SES-RECEIPT: =?utf-8?q?AEFBQUFBQUFBQUFFVW14ZFhUM1lvRTJnYTZRbnlHb0NCcVlZRXB?=
+ =?utf-8?q?vMVVkbDBGcjRiUkhKSS95UUlQbXRpTU13Qk5KRm92VzlSeHBkRVJrR1p6a0NMV3Ji?=
+ =?utf-8?q?aWZUSGxxVTFGZEc2WC9tWndvMFhCek52SGg2Zmg5aTJncmJydzNXRmo1MzVneTM1Q?=
+ =?utf-8?q?VorQlh5WEhkd1RUbnp5cUgyczVVSDBSRFZtUi9oQlMwS2xaSmhvSHV2bXJQb1JmTk?=
+ =?utf-8?q?Z0dXBkYjVmYU5vcW53Q1hQeml2ZHdRd294N3h2bU83L3BaOVd5bytTVlZmN2VLVmF?=
+ =?utf-8?q?LdUJVR3RKeWx6RHBycWluVE5jSXJzRVFMNGV6R3NtUklZRmFOMTZ1YlB4VDlIeFpF?=
+ =?utf-8?q?VjJEVWo2TEJPcW1SNTdaaXg1dEdBYndOU2xweFFlOERTZ01GbHlwUm9VemVqWTcrS?=
+ =?utf-8?q?GJvbVZsNktiRHZzZlowdkI4Zm02U2g=3D?=
+X-SES-DKIM-SIGNATURE: a=rsa-sha256; q=dns/txt; =?utf-8?q?b=3DVQa7xVakuoqAZuD?=
+ =?utf-8?q?Pp5iwb5vOi2zFMdEOq9Fim9cIrke/7gchO7iE0yRMXN55BGVziLtLv+tFP2IpbdEM?=
+ =?utf-8?q?Bu6/lfXvltI9nKPDrQxTrxfz4ah7G7hwHVolm04c0sUsV9V8qhmqWN6qogSQWSyNs?=
+ =?utf-8?q?GZz4H2dKzejWFU1R9ACdUiufgE=3D=3B?= c=relaxed/simple;
+ s=224i4yxa5dv7c2xz3womw6peuasteono; d=amazonses.com; t=1796051213; v=1;
+ bh=FOnoXNe6vFZdsZEmZCN/gm05gOs8oBoKJFYavKJ26Yo=; =?utf-8?q?h=3DFrom=3ATo=3A?=
+ =?utf-8?q?Cc=3ABcc=3ASubject=3ADate=3AMessage-ID=3AMIME-Version=3AContent-T?=
+ =?utf-8?q?ype=3AX-SES-RECEIPT=3B?=
+Received: by mail-pl1-f180.google.com with SMTP id
+ d9443c01a7336-2f045b921caso60265785ad.3        for
+ <jobs@mail.allcastings.fyi>; Mon, 30 Nov 2026 07:06:53 -0800 (PST)
+ARC-Seal: i=2; a=rsa-sha256; t=1796051212; cv=pass;
+        d=google.com; s=arc-20260327;
+        b=CPD0YnAVCeYFlE9+7h66IGtfeBhrbLLRpk6+IipuruicCmd0V66v8C1VU0pPHze33A
+         OBC3/RQ8YZDsSCgsxHIDUycMXiYg9tr+JYG9N6QYtNIjcnNpE4PABXB8qUykB4N/N6up
+         7eD7Mkf94oEyaXIRAIHn9JmciSxjLoiOsrjUVsnLBr+0qptwftgYZ3EUS+W0KeoWO2en
+         XClDqSuPx8VYTWs3uqbMmuNiVhfHSQ0ZLXodMYnyAD0gXOzhEf4ixa1V/00oxMs/Nudq
+         j4Z7gOwdtVfFAUABz88DBEMDvmdw5AXUu8ckcmHyS0XM32UbPTZLd1ocxvP4uS6AdpCJ
+         hiEQ==
+ARC-Message-Signature: i=2; a=rsa-sha256; c=relaxed/relaxed; d=google.com;
+ s=arc-20260327;       
+ h=mime-version:subject:message-id:to:reply-to:from:date        
+ :dkim-signature:delivered-to;       
+ bh=tgKPmM0kZZKfuYqWYLd5ygM6Tn0eYadQ/2OhaThVv5Q=;       
+ fh=gSYjlvsZ7wRT+kzmR4dMswEuj8qU9XIfWSDxtFOpuAs=;       
+ b=A0SCxIwBBK6IXe3Taeqk4TSEuXxBg9WE+5xZ0yYeyKDKu4kf41R1S4B1vSlv/+d15y        
+ XdWX+mIzoETcOKFBk4vIuXB6TEgZrP1urun/naYK6e9kj+8xodwnzQYmBxGfeidhkc4J        
+ cfzEv0C5fU/RCSyETa+hhp/ZYCEOQMLCh6nHQEmrR4SdMkg9lsiI8T9LJd0SwpHz/HYf        
+ ThqqnaOVHNhwZutiFfmX6Ea8LQqtJOCL16L/nCfarFGnrtjO32d5y1nntvBrIasc2Q0z        
+ 6ebp1LsVSsqxPECwcs28ydeuwnWphAxIrWAY2E2DDiJSChPp3q5F1aF08CMSu+BNB794        
+ iRag==;        darn=mail.allcastings.fyi
+ARC-Authentication-Results: i=2; mx.google.com;       dkim=pass
+ header.i=@actorsaccess.com header.s=mdaemon header.b=KwTAFcF8;       spf=pass
+ (google.com: domain of notifications@actorsaccess.com designates 66.172.5.254
+ as permitted sender) smtp.mailfrom=notifications@actorsaccess.com;      
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=actorsaccess.com
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20260707; t=1796051212; x=1796656012;
+        h=content-type:mime-version:subject:message-id:to:reply-to:from:date
+         :dkim-signature:delivered-to:x-forwarded-for:x-forwarded-to
+         :x-gm-message-state:from:to:cc:subject:date:message-id:reply-to
+         :content-type;
+        bh=tgKPmM0kZZKfuYqWYLd5ygM6Tn0eYadQ/2OhaThVv5Q=;
+        b=JmQsqlooepwcrOd0hW7eIBrKyqi2cwS0SM6PYCaY26PgId3uxhg+SH51Vm3nqmYh8l
+         LAVc9KU5nqM53bnuAcwDQ7MKvFe8yr+7H7u7QSNL8nVObse8rBvVg3i+zYhryTtEAMdH
+         MYKvk6wOlyPhEFPr/qnzHIu+TiGd1F5RQgSiDASqR3mHGjARbmSp/yGwSm3z5uoRqHKz
+         CdVwKWdwMmS3dX4cGWBQzYMI8uoIOoXg4ciOaomcLwIyr6K0fYJZ9Oyil+malVm2wUq6
+         AG+Dtdsbj9etbP3HQLYdwDIw3maHhOJRAUyYTRPpK67soHCirq5iW2eEzRGXdBKrArT6
+         A1vw==
+X-Forwarded-Encrypted: i=2; =?utf-8?q?AL+hErGUB08OD4usfVLm/KqXBPhy4qtngT4ZLf?=
+ =?utf-8?q?ChPkkMjdsT05V55pyl1pdrN0i67IXNzsm58U5/=40mail=2Eallcastings=2Efyi?=
+X-Gm-Message-State: APuU4Z/bcP+iv3LU9vmPrtcZtgG8gDZ7QErpzJpAh+WfawHLhR9hpyHB
+	RPYNQk8D3c7rgOdRLnzkTGpDhYuMAOOYvX3uqrw2oiKnExDJ4tY5hVAh/FJWvKKj5oGPnB4fj6y
+	2tTPl7H/r+HctKNE1pEQbV0AmFfNNT/LLrbzPc4mqYFQR+WdD1Hzel5h4BRe0fIEb4Tk=
+X-Received: by 2002:a17:902:db11:b0:2ef:e13e:779c with SMTP id
+ d9443c01a7336-2f03ef873cfmr358298045ad.6.1796051212049;        Mon, 30 Nov
+ 2026 07:06:52 -0800 (PST)
+X-Forwarded-To: jobs@mail.allcastings.fyi
+X-Forwarded-For: redacted@gmail.com jobs@mail.allcastings.fyi
+Delivered-To: redacted@gmail.com
+Received: by 2002:a05:6a20:c90a:b0:3f9:a5e8:6931 with SMTP id
+ gx10csp13270881pzb;        Mon, 30 Nov 2026 07:06:50 -0800 (PST)
+X-Received: by 2002:a05:6808:c2bd:b0:571:a186:d6a8 with SMTP id
+ 5614622812f47-57a0a20acc0mr29956779b6e.17.1796051210521;        Mon, 30 Nov
+ 2026 07:06:50 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1796051210; cv=none;
+        d=google.com; s=arc-20260327;
+        b=gGXC/HfpmDLbqte59GTgwnAZOBfhYxG2rrJ34y9vPYcA395eByjDkFK3OqXw2Xej+t
+         RYMW0MKawLpwdJWhDKuQh31rnUEVlOeO88xC9HOO0YfQyvflk8wH+UbpqH4I4NdLw9o1
+         ERUZ3g4LG8EZaDw7o9HewvoIRp1HHKovgBX27C8/OQGCUwRifkI8yn8p5EBa6chDrY6p
+         CIx8qUKrlLVFlITuhanCBdguZGruYCm3ga7wijZ3YvMoJBkstuMU8cbLzrYR6Di1mOMr
+         JSUQJQH5zI+34J1/WOGopFg597Ej2d7So0Y5ISdMtyupbHABwfuxYHq0fVyx6z24rZK4
+         7p8w==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com;
+ s=arc-20260327;       
+ h=mime-version:subject:message-id:to:reply-to:from:date        
+ :dkim-signature;        bh=tgKPmM0kZZKfuYqWYLd5ygM6Tn0eYadQ/2OhaThVv5Q=;
+        fh=d1bSWuKMRSqjkESoW+Y1wjUkn7wB5lkUa8PF1UoUTos=;       
+ b=THf9sPRPPBjlOR5YsBvWWvjrvRfcXqApyGIZ8tH866r3U71fLZ3CenTMiBU5pvJXB7        
+ TrUw/kKUxSO5m4Ifip4Req2aAq88tI7GoyD5uFz0WT6itYD/EWb9ZBpNkKS9VWW60rVY        
+ 3lh523XpZrGLWdZWy/XCBqSJotiV3TRhI/eGDIPG7RMGnTtsFM9E+/bvxTx9xLmL/pKx        
+ NsPXKELlwUMNLAWFHJ9Be6aEkHIrkhvMJQamBgP++t2+vQumvmxuQ/4CJBPjdLxaw5Gn        
+ ZTaN1u8bYRIa9JHPa11Y9W+b0e/KU5yBjpDBtrSR5TYccfduOk7OeXvWbzGhphvEPZPN        
+ EtXA==;        dara=google.com
+ARC-Authentication-Results: i=1; mx.google.com;       dkim=pass
+ header.i=@actorsaccess.com header.s=mdaemon header.b=KwTAFcF8;       spf=pass
+ (google.com: domain of notifications@actorsaccess.com designates 66.172.5.254
+ as permitted sender) smtp.mailfrom=notifications@actorsaccess.com;      
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=actorsaccess.com
+Return-Path: <notifications@actorsaccess.com>
+Received: from bds12.smtp.nonfatmedia.com (outgoing.lax14.nonfatmedia.com.
+ [66.172.5.254])        by mx.google.com with ESMTPS id
+ 586e51a60fabf-4bc6313ef23si49476956fac.325.2026.11.30.07.06.50        for
+ <redacted@gmail.com>        (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384
+ bits=256/256);        Mon, 30 Nov 2026 07:06:50 -0800 (PST)
+Received-SPF: pass (google.com: domain of notifications@actorsaccess.com
+ designates 66.172.5.254 as permitted sender) client-ip=66.172.5.254;
+Authentication-Results: mx.google.com;       dkim=pass
+ header.i=@actorsaccess.com header.s=mdaemon header.b=KwTAFcF8;       spf=pass
+ (google.com: domain of notifications@actorsaccess.com designates 66.172.5.254
+ as permitted sender) smtp.mailfrom=notifications@actorsaccess.com;      
+ dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=actorsaccess.com
+DKIM-Signature: v=1; a=rsa-sha256; c=simple; d=actorsaccess.com;
+	s=mdaemon; t=1796051127; x=1796655927; q=dns/txt; h=Date:From:
+	Reply-To:To:Message-ID:Subject:MIME-Version:Content-Type; bh=FOn
+	oXNe6vFZdsZEmZCN/gm05gOs8oBoKJFYavKJ26Yo=; b=KwTAFcF8ShlC92Wyjqt
+	bobIlrMd2P+YAXhvxwP6rxF9Oum0ukb5pMVFEn+gNWAtiCbWOZZq7YBROVf0wkF9
+	CNgGutDU8hg4xNc9zjnimSk/kgc5qc1sih+uvR/7g89wzMckb3OLNALZ2u9DcClt
+	e67QF+v/O08m4hAHN3IxT97s=
+Received: from 232task.cf.nonfatmedia.net by bds12.smtp.nonfatmedia.com with
+ ESMTP id md5001045667671.msg; 	Mon, 30 Nov 2026 07:04:54 -0800
+X-MDArrival-Date: Mon, 30 Nov 2026 07:04:54 -0800
+X-Return-Path: notifications@actorsaccess.com
+X-Envelope-From: notifications@actorsaccess.com
+X-MDaemon-Deliver-To: redacted@gmail.com
+Date: Mon, 30 Nov 2026 07:04:51 -0800 (PST)
+From: actors access <notifications@actorsaccess.com>
+Reply-To: support@actorsaccess.com
+To: Test Actor <redacted@gmail.com>
+Message-ID: <894274508.1704296.1796051091978@232task.cf.nonfatmedia.net>
+Subject: Projects match your profile - 11/30/26 7:00 AM Pacific
+MIME-Version: 1.0
+Content-Type: multipart/alternative; 
+	boundary="----=_Part_1704292_1788406762.1796051091976"
+X-Mailer: Nonfat Media Application Server
+X-NFM-Environment: Production
+X-NFM-Email-NPI: REDACTED
+X-SMTPAPI: {"unique_args":{"email_uuid":"REDACTED","email_from":"actors 
+ =?utf-8?q?access=3Cnotifications=40actorsaccess=2Ecom=3E=22=2C=22email=5Fre?=
+ =?utf-8?q?plyto=22=3A=22support=40actorsaccess=2Ecom=22=7D=7D?=
+X-NFM-Email-Spool-ID: <REDACTED@23225237>
+X-NFM-Email-Spool-Date: 30-Nov-26 7:02:06 AM PST
+X-NFM-Email-Spool-Version: 26.47.04
+
+------=_Part_1704292_1788406762.1796051091976
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+Hi Test, Our exclusive Advance Roles Notification feature at actors access ha=
+s just posted the
+following role(s) in the following project(s) that fit your profile. Click th=
+e link under the
+project name to view the project so you can submit immediately if interested.=
+ You may need to log in
+to actors access before you are able to submit yourself. Please note, our Adv=
+ance Roles Notification
+feature is an option. Unsubscribe information is located at the bottom of thi=
+s e-email.
+
+
+
+---------------------
+If you no longer wish to receive our Advance Roles Notification feature
+you may use the following link to unsubscribe:
+https://actorsaccess.com/unsub/?a=3D0000000&v=3DREDACTED
+
+Breakdown Services, Ltd., 2140 Cotner Avenue | Los Angeles, CA 90025
+Tel: (310) 385-6920 | support@actorsaccess.com
+
+
+FLORA THE RED MENACE - J2 SPOTLIGHT - NYC
+https://actorsaccess.com/projects/?view=3Dbreakdowns&breakdown=3D913288&utm_s=
+ource=3DProjects%20match%20your%20profile%20%2D%2011%2F30%2F26%207%3A00%20AM%=
+20Pacific&utm_medium=3Demail&utm_content=3Dtext&utm_campaign=3DAA%20Role%20No=
+tifications
+
+      MAGGIE
+      (20s, Woman) A hopeful young dancer from Oklahoma...
+
+      ELSA
+      (20s-30s, Woman) An aspiring fashion designer and...
+
+      CHARLOTTE
+      (20s-40s Woman) A fiercely devoted Communist Party...
+
+      FLORA MESZAROS
+      (20s, Woman). An ambitious, optimistic, and spirit...
+
+------=_Part_1704292_1788406762.1796051091976
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3=
+.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html xmlns=3D"http://www.w3.org/=
+1999/xhtml"><head><meta http-equiv=3D"Content-Type" content=3D"text/html; cha=
+rset=3DISO-8859-1" /><title>Projects match your profile - 11/30/26 7:00 AM Pa=
+cific</title></head><body><div style=3D"margin:10px; color: #000; font-family=
+:'Avenir Next',Helvetica,Arial,sans-serif; "><div style=3D"height:62px; text-=
+align: center; margin:15px 15px 12px 15px;"><a href=3D"https://securepubads.g=
+.doubleclick.net/gampad/adx?iu=3D/6111129/Actor_Notifications&url=3Dwww.actor=
+saccess.com&sz=3D468x60&title=3D1&c=3D4531998" target=3D"_blank"><img src=3D"=
+https://securepubads.g.doubleclick.net/gampad/ad?iu=3D/6111129/Actor_Notifica=
+tions&sz=3D468x60&url=3Dwww.actorsaccess.com&title=3D1&c=3D4531998" width=3D"=
+468" height=3D"60" border=3D"0" alt=3D"" align=3D"center"/></a></div><div sty=
+le=3D"border-top: 5px solid #C0392C; border-right: 1px solid #DEE0E4; border-=
+bottom: 5px solid #C0392C; border-left: 1px solid #DEE0E4; background-color: =
+#FFFFFF; width: 546px;  margin: 0 auto; font-size: 14px; line-height: normal;=
+ padding-bottom: 35px;"><div style=3D"height: 70px; padding: 20px; text-align=
+: center;"><img src=3D"https://actorsaccess.com/global/assets/images/logos/lo=
+go_breakdown_services_eco_cast_breakdown_express_actors_access.png" alt=3D"Br=
+eakdown Services" title=3D"Breakdown Services" border=3D"0" style=3D"height: =
+100%;" width=3D"468" height=3D"60"></div><table width=3D"100%" border=3D"0" c=
+ellpadding=3D"0" cellspacing=3D"0" style=3D"font-weight: 500; background-imag=
+e: url('https://actorsaccess.com/global/assets/images/Top_Image.png'); backgr=
+ound-repeat: no-repeat; width: 100%;"><tr><td style=3D"width: 70px; text-alig=
+n: right; vertical-align: top; padding-top: 40px; border-left: none; backgrou=
+nd-color:transparent; font-size: 60px; color:#C0392B; padding-left: 10px; lin=
+e-height: normal;">4</td><td style=3D"width: 160px; background-color:transpar=
+ent; border-left: none; vertical-align: top; font-size: 25px; line-height: 30=
+px; padding-top: 50px; padding-left: 15px;">New Roles Match Your Profile</td>=
+<td style=3D"text-align: right; background-color:transparent; border-left: no=
+ne;"><img src=3D"https://breakdownservices.s3.amazonaws.com/media/photos/REDA=
+CTED.jpg" width=3D"160" height=3D"180" style=3D"margin:10px;" alt=3D"Test Act=
+or"></td></tr></table><div style=3D"background-color: #496EC2; border-top: 10=
+px solid #FFF; color: #FFF; padding: 10px 25px; font-size: 15px;"><a href=3D"=
+https://actorsaccess.com/projects/?view=3Dbreakdowns&breakdown=3D913288&utm_s=
+ource=3DProjects%20match%20your%20profile%20%2D%2011%2F30%2F26%207%3A00%20AM%=
+20Pacific&utm_medium=3Demail&utm_content=3Dhtml_title&utm_campaign=3DAA%20Rol=
+e%20Notifications" style=3D"color:#FFF;text-decoration:none;">FLORA THE RED M=
+ENACE - J2 SPOTLIGHT - NYC</a></div><div style=3D"padding: 6px 25px; border-b=
+ottom: 1px solid #DEE0E4; font-size: 12px; margin-bottom: 9px;">Theatre<span =
+style=3D"background-color: #CCCCCC; width: 1px; display: inline-block; margin=
+: 0 10px;">&nbsp;</span>AEA<span style=3D"background-color: #CCCCCC; width: 1=
+px; display: inline-block; margin: 0 10px;">&nbsp;</span>New York, NY, USA</d=
+iv><div style=3D"padding: 0 25px 5px 25px; border-bottom: 1px solid #DEE0E4;"=
+><div style=3D"padding-top: 6px"><a href=3D"https://actorsaccess.com/projects=
+/?view=3Dbreakdowns&breakdown=3D913288&utm_source=3DProjects%20match%20your%2=
+0profile%20%2D%2011%2F30%2F26%207%3A00%20AM%20Pacific&utm_medium=3Demail&utm_=
+content=3Dhtml_role&utm_campaign=3DAA%20Role%20Notifications" style=3D"color:=
+#C0392B;font-weight: 600;text-decoration: none; font-size: 15px; line-height:=
+20px;">MAGGIE</a></div><div style=3D"padding: 10px 0 14px 0; font-size: 13px;=
+ line-height: 18px;">(20s, Woman) A hopeful young dancer from Oklahoma who ar=
+rives in New York dreaming of becoming a per...<a href=3D"https://actorsacces=
+s.com/projects/?view=3Dbreakdowns&breakdown=3D913288&utm_source=3DProjects%20=
+match%20your%20profile%20%2D%2011%2F30%2F26%207%3A00%20AM%20Pacific&utm_mediu=
+m=3Demail&utm_content=3Dhtml_url&utm_campaign=3DAA%20Role%20Notifications" st=
+yle=3D"margin:0;text-decoration: none;color: #C0392B; text-decoration: none;"=
+>Read more.</a></div><div style=3D"padding-top: 6px"><a href=3D"https://actor=
+saccess.com/projects/?view=3Dbreakdowns&breakdown=3D913288&utm_source=3DProje=
+cts%20match%20your%20profile%20%2D%2011%2F30%2F26%207%3A00%20AM%20Pacific&utm=
+_medium=3Demail&utm_content=3Dhtml_role&utm_campaign=3DAA%20Role%20Notificati=
+ons" style=3D"color:#C0392B;font-weight: 600;text-decoration: none; font-size=
+: 15px; line-height:20px;">ELSA</a></div><div style=3D"padding: 10px 0 14px 0=
+; font-size: 13px; line-height: 18px;">(20s-30s, Woman) An aspiring fashion d=
+esigner and member of Flora&#39;s artistic community. Elsa is...<a href=3D"ht=
+tps://actorsaccess.com/projects/?view=3Dbreakdowns&breakdown=3D913288&utm_sou=
+rce=3DProjects%20match%20your%20profile%20%2D%2011%2F30%2F26%207%3A00%20AM%20=
+Pacific&utm_medium=3Demail&utm_content=3Dhtml_url&utm_campaign=3DAA%20Role%20=
+Notifications" style=3D"margin:0;text-decoration: none;color: #C0392B; text-d=
+ecoration: none;">Read more.</a></div><div style=3D"padding-top: 6px"><a href=
+=3D"https://actorsaccess.com/projects/?view=3Dbreakdowns&breakdown=3D913288&u=
+tm_source=3DProjects%20match%20your%20profile%20%2D%2011%2F30%2F26%207%3A00%2=
+0AM%20Pacific&utm_medium=3Demail&utm_content=3Dhtml_role&utm_campaign=3DAA%20=
+Role%20Notifications" style=3D"color:#C0392B;font-weight: 600;text-decoration=
+: none; font-size: 15px; line-height:20px;">CHARLOTTE</a></div><div style=3D"=
+padding: 10px 0 14px 0; font-size: 13px; line-height: 18px;">(20s-40s Woman) =
+A fiercely devoted Communist Party member who is outspoken, opinionated, and =
+determi...<a href=3D"https://actorsaccess.com/projects/?view=3Dbreakdowns&bre=
+akdown=3D913288&utm_source=3DProjects%20match%20your%20profile%20%2D%2011%2F3=
+0%2F26%207%3A00%20AM%20Pacific&utm_medium=3Demail&utm_content=3Dhtml_url&utm_=
+campaign=3DAA%20Role%20Notifications" style=3D"margin:0;text-decoration: none=
+;color: #C0392B; text-decoration: none;">Read more.</a></div><div style=3D"pa=
+dding-top: 6px"><a href=3D"https://actorsaccess.com/projects/?view=3Dbreakdow=
+ns&breakdown=3D913288&utm_source=3DProjects%20match%20your%20profile%20%2D%20=
+11%2F30%2F26%207%3A00%20AM%20Pacific&utm_medium=3Demail&utm_content=3Dhtml_ro=
+le&utm_campaign=3DAA%20Role%20Notifications" style=3D"color:#C0392B;font-weig=
+ht: 600;text-decoration: none; font-size: 15px; line-height:20px;">FLORA MESZ=
+AROS</a></div><div style=3D"padding: 10px 0 14px 0; font-size: 13px; line-hei=
+ght: 18px;">(20s, Woman). An ambitious, optimistic, and spirited young fashio=
+n illustrator determined to make a...<a href=3D"https://actorsaccess.com/proj=
+ects/?view=3Dbreakdowns&breakdown=3D913288&utm_source=3DProjects%20match%20yo=
+ur%20profile%20%2D%2011%2F30%2F26%207%3A00%20AM%20Pacific&utm_medium=3Demail&=
+utm_content=3Dhtml_url&utm_campaign=3DAA%20Role%20Notifications" style=3D"mar=
+gin:0;text-decoration: none;color: #C0392B; text-decoration: none;">Read more=
+.</a></div></div><div style=3D"padding: 50px 0px; text-align: center;"><a hre=
+f=3D"https://actorsaccess.com/projects/" target=3D"_blank" style=3D"text-deco=
+ration: none; line-height: 53px; font-size: 15px; font-weight: 400; color: #F=
+FFFFF; display: inline-block; height: 52px; width: 250px; background-color: #=
+C0392B; border-radius: 8px;">VIEW ALL BREAKDOWNS</a></div><div style=3D"text-=
+align: center; padding-bottom: 35px;"><a href=3D"https://securepubads.g.doubl=
+eclick.net/gampad/adx?iu=3D/6111129/Actor_Notifications&url=3Dwww.actorsacces=
+s.com&sz=3D468x60&title=3D2&c=3D4531998" target=3D"_blank"><img src=3D"https:=
+//securepubads.g.doubleclick.net/gampad/ad?iu=3D/6111129/Actor_Notifications&=
+url=3Dwww.actorsaccess.com&sz=3D468x60&title=3D2&c=3D4531998" width=3D"468" h=
+eight=3D"60" border=3D"0" alt=3D"" align=3D"middle" style=3D"height: 60px;" /=
+></a></div><table border=3D"0" cellpadding=3D"0" cellspacing=3D"10" style=3D"=
+font-weight: 500; background-color: #fff; text-align: center;" width=3D"100%"=
+><tr><td width=3D"50%" style=3D"text-align: center; background-color: #fff; b=
+order-left: none; font-weight: 600;"><div>CONNECT WITH US</div><a href=3D"htt=
+ps://www.facebook.com/actorsaccess" style=3D"background-color: #fff; display:=
+ inline-block; border-radius: 50%; box-sizing: border-box; margin: 5px; paddi=
+ng-top: 5px;"><img src=3D"https://breakdownexpress.com/global/assets/images/i=
+cons/FB.png" style=3D"height: 35px; width: 35px; border: none; vertical-align=
+: middle;" /></a><a href=3D"https://twitter.com/actorsaccess" style=3D"backgr=
+ound-color: #fff; display: inline-block; border-radius: 50%; box-sizing: bord=
+er-box; margin: 5px;"><img src=3D"https://breakdownexpress.com/global/assets/=
+images/icons/X.png" style=3D"border: none; vertical-align: middle; height: 35=
+px; width: 35px;" /></a><a href=3D"https://www.instagram.com/actorsaccess" st=
+yle=3D"background-color: #fff; display: inline-block; border-radius: 50%; box=
+-sizing: border-box;  margin: 5px;"><img src=3D"https://breakdownexpress.com/=
+global/assets/images/icons/Instagram.png" style=3D"border: none; vertical-ali=
+gn: middle; height: 35px; width: 35px;" /></a></td><td width=3D"50%" style=3D=
+"text-align: center; background-color: #fff; border-left: none; font-weight: =
+600;"><div>GET THE APP</div><a href=3D"https://apps.apple.com/us/app/actors-a=
+ccess/id1210208241" target=3D"_blank" style=3D"width: 120px; display: inline-=
+block; margin: 5px;"><img src=3D"https://breakdownexpress.com/global/assets/i=
+mages/icons/app-store-badge.png" style=3D"width: 120px; border: none; vertica=
+l-align: middle;" /></a></td></tr></table></div><div style=3D"width: 508px;ma=
+rgin: 0 auto;font-size: 13px;padding: 50px 20px;text-align: center;line-heigh=
+t: 25px; background-color: #fff;">You have received this email because you ha=
+ve chosen <strong>Advance Roles Notification</strong><br>as an optional featu=
+re of your Actors Access account.  If you no longer wish to receive<br>this e=
+mail click here to <a href=3D"https://actorsaccess.com/unsub/?a=3D0000000&v=
+=3DREDACTED" style=3D"color:#007AFF;text-decoration:none;">unsubscribe.</a><d=
+iv style=3D"font-weight: 600; padding-top: 20px;">Contact us at</div><a href=
+=3D"mailto:support@actorsaccess.com" style=3D"color:#007AFF;text-decoration:n=
+one;">support@actorsaccess.com</a></div></div></body></html>
+
+------=_Part_1704292_1788406762.1796051091976--
+

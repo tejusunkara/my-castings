@@ -2,8 +2,8 @@
 
 Fails when a fixture still carries something tied to the real account: tracking or login
 tokens in links, unsubscribe tokens, the Casting Networks account context, or a personal
-address. Scrub by replacing the values with REDACTED (see git history for the script used
-on the first fixtures), then run this test.
+address. Scrub with scripts/scrub_fixture.py (pass the recipient's name with --replace),
+then run this test.
 """
 
 import re
@@ -26,6 +26,8 @@ TOKEN_PATTERNS = {
         rf"unsub(?:scribe)?/?\?{_VALUE}*(?:token|a)=(?!REDACTED|0000000){_VALUE}{{6,}}"
     ),
     "encoded artist id": r"eyJyb2xlQ29kZ",
+    "Actors Access profile photo": r"media/photos/(?!REDACTED)",
+    "Actors Access message id": r"email_uuid\"\s*:\s*\"(?!REDACTED)",
 }
 # Addresses allowed to appear: placeholders, the app's own inbox, and sender addresses.
 ALLOWED_ADDRESS = re.compile(

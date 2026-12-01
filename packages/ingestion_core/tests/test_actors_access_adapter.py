@@ -8,9 +8,8 @@ from ingestion_core.parsing.mime import load_message, sent_at
 
 adapter = ActorsAccessAdapter()
 
-# A manual Gmail forward (outer From is the Gmail account, not Actors Access), with the
-# unsubscribe token and profile photo URL replaced. Swap in an auto-forwarded capture once
-# one arrives; the parsing expectations below should hold for it unchanged.
+# A manual Gmail forward (outer From is the Gmail account, not Actors Access), kept because
+# it covers union tags and duplicate titles the auto-forwarded fixtures don't.
 FIXTURE = "actors_access_manual_forward.eml"
 LINK = "https://actorsaccess.com/projects/?view=breakdowns&breakdown={id}&utm_content={kind}"
 
@@ -104,6 +103,47 @@ def test_fixture_apply_url_is_the_role_link_verbatim(fixture_bytes):
     assert "utm_content=html_role" in role.apply_url
 
 
+def parse_named(fixture_bytes, name):
+    raw = fixture_bytes(name)
+    return adapter.parse(raw, sent_at(load_message(raw)))
+
+
+def roles_by_name(digest):
+    return {
+        r.role_name: (r.genders, r.age_min, r.age_max) for p in digest.postings for r in p.roles
+    }
+
+
+def test_auto_forward_is_routed_and_mixes_structured_and_prose_roles(fixture_bytes):
+    raw = fixture_bytes("actors_access_sample.eml")
+    msg = load_message(raw)
+    assert get_adapter_for(msg["From"], {}).source_key == "actors_access"
+    digest = parse_named(fixture_bytes, "actors_access_sample.eml")
+    assert digest.status == "success" and digest.field_errors == []
+    assert [p.external_ref for p in digest.postings] == ["913407", "913396", "913374"]
+    # AEA is Actors' Equity, the stage union.
+    assert [p.union_status for p in digest.postings] == ["union", "union", "union"]
+    assert roles_by_name(digest) == {
+        "SAG-AFTRA FOOTBALL FANS": ([], 18, 70),
+        # Prose: "All ages, ethnicities, female identifying. GREAT sexy, strong..."
+        "FEMALE ENS: VELMA KELLY AND/OR ROXIE UNDERSTUDY": (["female"], None, None),
+        "ANNIE BRETON": (["female"], 25, 35),
+    }
+
+
+def test_prose_role_lines(fixture_bytes):
+    digest = parse_named(fixture_bytes, "actors_access_prose_roles.eml")
+    assert digest.status == "success" and digest.field_errors == []
+    assert roles_by_name(digest) == {
+        "MAGGIE": (["female"], 20, 29),  # (20s, Woman)
+        "ELSA": (["female"], 20, 39),  # (20s-30s, Woman)
+        "CHARLOTTE": (["female"], 20, 49),  # (20s-40s Woman)
+        "FLORA MESZAROS": (["female"], 20, 29),  # (20s, Woman).
+    }
+    # The prose stands in for the posting description, as the structured line does.
+    assert digest.postings[0].description.startswith("(20s, Woman) A hopeful young dancer")
+
+
 def test_routed_by_registry():
     assert get_adapter_for("notifications@actorsaccess.com", {}).source_key == "actors_access"
 
@@ -174,6 +214,30 @@ def test_unparseable_age_is_partial(make_email):
     assert digest.status == "partial"
     assert role.genders == ["female"] and role.age_min is None
     assert "age: unparseable '18 and over'" in digest.error_summary
+
+
+@pytest.mark.parametrize(
+    "details, expected",
+    [
+        ("Early 20s, female-identified character. Ivy League senior.", (["female"], 20, 24)),
+        ("(Mid 30s, Man) A detective.", (["male"], 33, 37)),
+        ("(Late 20s to early 30s, Non-binary) A chef.", (["non binary"], 26, 34)),
+        ("(18-25, Woman or Man) Students.", (["female", "male"], 18, 25)),
+        ("(18+, Any gender) Crowd.", ([], 18, None)),
+        ("All ages, ethnicities, female identifying. Dancers.", (["female"], None, None)),
+        # Only the opening states who is wanted; later sentences are story, not casting.
+        ("A barista. Her father is in his 60s.", ([], None, None)),
+        ("Seeking strong singers who move well.", ([], None, None)),
+        # "female" must not also read as "male".
+        ("Female, 40s. A mayor.", (["female"], 40, 49)),
+    ],
+)
+def test_prose_role_line_is_read_best_effort(make_email, details, expected):
+    digest = parse_html(make_email, card(roles=(("Role", details),)))
+    role = digest.postings[0].roles[0]
+    assert (role.genders, role.age_min, role.age_max) == expected
+    # Prose that states nothing is still a complete role, not a parse problem.
+    assert digest.status == "success"
 
 
 def test_read_more_link_is_dropped_from_description(make_email):

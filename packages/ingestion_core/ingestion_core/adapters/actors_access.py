@@ -1,13 +1,10 @@
 """Parser for Actors Access role notifications ("Projects match your profile - 11/25/26 3:00
 PM Pacific"), sent from notifications@actorsaccess.com.
 
-PROVISIONAL: built from one *manually* forwarded email
-(tests/fixtures/actors_access_manual_forward.eml). Gmail wraps a manual forward in its own
-"---------- Forwarded message ---------" block but keeps the original HTML inside it, and
-the selectors below only look at Actors Access links, so the wrapper is ignored. Still to
-check against an auto-forwarded email: that SES sees an actorsaccess.com DKIM pass (so
-verification lets it through), and the wording of union tags, genders and ages this one
-sample doesn't show.
+Built from auto-forwarded emails (tests/fixtures/actors_access_sample.eml,
+actors_access_prose_roles.eml; SES sees dkim=pass aligned to actorsaccess.com) and one
+earlier manual forward (actors_access_manual_forward.eml), whose Gmail "Forwarded message"
+wrapper is ignored because the selectors below only look at Actors Access links.
 
 Each card is one breakdown with its role(s). Cards are found by their title link, which
 Actors Access tags with utm_content=html_title:
@@ -18,6 +15,11 @@ Actors Access tags with utm_content=html_title:
       <div><a href="...breakdown=913212&...html_role...">Role name</a></div>
       <div>Any gender; 30 to 85 years old; all ethnicities. Description...<a>Read more.</a></div>
     </div>
+
+That role line is structured only when the casting director filled in Actors Access's
+gender and age fields. Otherwise it is their prose ("(20s-30s, Woman) An aspiring...",
+"Early 20s, female-identified character. ..."), and gender and age are read best-effort
+from its opening; what can't be read stays open, so such roles are never hidden.
 
 The breakdown id is the posting's external_ref. Two breakdowns can share a title (a lead
 and a background call for the same project); they stay separate postings, as Actors
@@ -154,9 +156,16 @@ class ActorsAccessAdapter(CastingSourceAdapter):
         if posting.description is None:
             posting.description = text or None
 
+        parts = [clean_text(p) for p in text.split(";", 2)]
+        if not _is_structured(parts):
+            # The casting director left the gender/age fields empty and the line is
+            # their own prose. Read what its opening states; finding nothing is not an
+            # error (the role stays open to every age/gender, so it is never hidden).
+            role.genders, (role.age_min, role.age_max) = _prose_genders_and_age(text)
+            return role
+
         # "Any gender; 30 to 85 years old; all ethnicities. ..." Gender comes first; age
         # is whichever of the first two parts reads "... years old".
-        parts = [clean_text(p) for p in text.split(";", 2)]
         if len(parts) < 3:
             errors.append(f"{where}: unexpected gender/age line {text[:60]!r}")
         for position, part in enumerate(parts[:2]):
@@ -172,6 +181,71 @@ class ActorsAccessAdapter(CastingSourceAdapter):
         if role.age_min is None and len(parts) >= 2:
             errors.append(f"{where}: age: unparseable {parts[1]!r}")
         return role
+
+
+_GENDER_WORD_RE = re.compile(
+    r"\b(women|woman|female|men|man|male|non[- ]?binary|any gender|all genders)\b",
+    re.IGNORECASE,
+)
+_ALL_AGES_RE = re.compile(r"\ball ages\b", re.IGNORECASE)
+# "20s", "early 20s", "20s-30s", "late 20s to early 30s", "30's"
+_DECADE = r"(?:(early|mid|late)[\s-]*)?([1-9])0'?s\b"
+_DECADE_RE = re.compile(rf"\b{_DECADE}(?:\s*(?:-|–|to)\s*{_DECADE})?", re.IGNORECASE)
+# "18-25", "18 to 25", "18+", "18 and up"
+_NUMERIC_RANGE_RE = re.compile(r"\b(\d{1,2})\s*(?:-|–|to)\s*(\d{1,2})\b")
+_NUMERIC_MIN_RE = re.compile(r"\b(\d{1,2})\s*(?:\+|and (?:up|over|older)\b)", re.IGNORECASE)
+# Offsets into a decade. They overlap on purpose: matching tests overlap with the
+# artist's playing range, so a generous reading never hides a borderline role.
+_DECADE_PART = {None: (0, 9), "early": (0, 4), "mid": (3, 7), "late": (6, 9)}
+
+
+def _is_structured(parts: list[str]) -> bool:
+    """True for Actors Access's own 'Gender; N to M years old; ethnicities. ...' line,
+    as opposed to a casting director's prose. The structured line has the age as one of
+    its first two parts, or opens with nothing but gender labels."""
+    if len(parts) < 2:
+        return False
+    if any(_AGE_RE.match(p) for p in parts[:2]):
+        return True
+    tokens = [clean_text(t) for t in parts[0].split(",")]
+    return all(_GENDER_WORD_RE.fullmatch(t) for t in tokens)
+
+
+def _prose_lead(text: str) -> str:
+    """The part of a prose line that states who is wanted: a leading parenthetical
+    ('(20s-30s, Woman) An aspiring...'), else the first sentence."""
+    if text.startswith("(") and ")" in text:
+        return text[1 : text.index(")")]
+    return re.split(r"(?<=\.)\s", text, maxsplit=1)[0][:120]
+
+
+def _prose_genders_and_age(text: str) -> tuple[list[str], tuple[int | None, int | None]]:
+    """Best-effort read of '(20s, Woman) ...', 'Early 20s, female-identified character.'
+    or 'All ages, ethnicities, female identifying.'. Anything unrecognized stays open."""
+    lead = _prose_lead(text)
+    genders = normalize_genders(
+        list(dict.fromkeys(m.lower() for m in _GENDER_WORD_RE.findall(lead)))
+    )
+    return genders, _prose_age(lead)
+
+
+def _prose_age(lead: str) -> tuple[int | None, int | None]:
+    if _ALL_AGES_RE.search(lead):
+        return None, None
+    if m := _DECADE_RE.search(lead):
+        part1, decade1, part2, decade2 = m.groups()
+        low = int(decade1) * 10 + _DECADE_PART[part1 and part1.lower()][0]
+        if decade2 is None:
+            high = int(decade1) * 10 + _DECADE_PART[part1 and part1.lower()][1]
+        else:
+            high = int(decade2) * 10 + _DECADE_PART[part2 and part2.lower()][1]
+        return (low, high) if low <= high else (None, None)
+    if m := _NUMERIC_RANGE_RE.search(lead):
+        low, high = int(m.group(1)), int(m.group(2))
+        return (low, high) if low <= high else (None, None)
+    if m := _NUMERIC_MIN_RE.search(lead):
+        return int(m.group(1)), None
+    return None, None
 
 
 def _segments(line: Tag) -> list[str]:
