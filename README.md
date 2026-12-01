@@ -401,6 +401,13 @@ The full plan lives outside the repo. Key decisions:
 - **Parsers are built from real emails only.** Each one was written against captured
   forwards and is tested against them, scrubbed of personal data first
   (`scripts/scrub_fixture.py`), since the repository is public.
+- **On the phone it is a Progressive Web App, not an App Store app (decided 2026-12-01).**
+  The site is already reachable anywhere over HTTPS; installing it to the home screen
+  from Safari gives an app icon and a full-screen window, and home-screen web apps can
+  receive push notifications (iOS 16.4+). An App Store build would cost $99/year and an
+  app review, and Apple's guideline 4.2 rejects apps that only wrap a website. That's a
+  poor trade for a single-user tool. A native app (e.g. React Native) only makes sense
+  if this becomes a multi-user product.
 - **Casting Networks deadlines are read as Hawaii-Aleutian time.** The emails print them
   without a timezone, and not in the account's own timezone setting; the offset was
   calibrated against the app across a daylight-saving change.
