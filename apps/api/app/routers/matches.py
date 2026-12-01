@@ -17,7 +17,7 @@ _EAGER = (
     selectinload(SavedMatch.role).selectinload(Role.casting_call).selectinload(CastingCall.source)
 )
 
-MatchSort = Literal["deadline", "matched", "posted"]
+MatchSort = Literal["applied", "deadline", "matched", "posted"]
 
 
 @dataclass
@@ -128,6 +128,7 @@ def _deadline_order():
 
 
 _ORDER = {
+    "applied": lambda: (SavedMatch.applied_at.desc().nulls_last(),),
     "deadline": _deadline_order,
     "matched": lambda: (),
     "posted": lambda: (CastingCall.posted_at.desc().nulls_last(),),

@@ -23,6 +23,16 @@ export function formatLocations(locations: string[]) {
   return rest.length ? `${first} +${rest.length} more` : first;
 }
 
+/** "Nov 28", or "Nov 28, 2025" outside the current year. */
+export function formatDate(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  return date.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    ...(date.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
+  });
+}
+
 export interface DeadlineDisplay {
   text: string;
   full: string | null; // date and time, for a tooltip
@@ -32,12 +42,7 @@ export interface DeadlineDisplay {
 export function formatDeadline(iso: string | null, now: Date = new Date()): DeadlineDisplay {
   if (!iso) return { text: "Not listed", full: null, closed: false };
   const deadline = new Date(iso);
-  const sameYear = deadline.getFullYear() === now.getFullYear();
-  const day = deadline.toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-    ...(sameYear ? {} : { year: "numeric" }),
-  });
+  const day = formatDate(iso, now);
   const full = deadline.toLocaleString(undefined, {
     dateStyle: "medium",
     timeStyle: "short",

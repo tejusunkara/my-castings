@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import type { Match, MatchStatus } from "../../api/types";
-import { formatAges, formatDeadline, formatLocations } from "../../lib/format";
+import { formatAges, formatDate, formatDeadline, formatLocations } from "../../lib/format";
 import { sourceColor, sourceName } from "../../lib/sources";
 import styles from "./MatchCard.module.css";
 import { StatusControl } from "./StatusControl";
@@ -10,9 +10,10 @@ interface Props {
   match: Match;
   onStatusChange: (status: MatchStatus) => void;
   updating?: boolean;
+  showAppliedDate?: boolean;
 }
 
-export function MatchCard({ match, onStatusChange, updating }: Props) {
+export function MatchCard({ match, onStatusChange, updating, showAppliedDate }: Props) {
   const { role, casting_call: call } = match;
   const color = sourceColor(call.source_key);
   const source = sourceName(call.source_key);
@@ -57,6 +58,12 @@ export function MatchCard({ match, onStatusChange, updating }: Props) {
         >
           {deadline.text}
         </dd>
+        {showAppliedDate && match.applied_at && (
+          <>
+            <dt>Applied</dt>
+            <dd>{formatDate(match.applied_at)}</dd>
+          </>
+        )}
       </dl>
 
       <StatusControl

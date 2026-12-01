@@ -32,13 +32,15 @@ describe("DashboardPage", () => {
     renderApp();
     expect(await screen.findByRole("heading", { name: /Bright Side Soda/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /What Happened Last Night/ })).toBeInTheDocument();
-    // new + saved + applied are shown by default: 2 + 1 + 0
+    // new + saved are shown by default: 2 + 1
     expect(screen.getByText("3 roles")).toBeInTheDocument();
+    // Applied roles have their own page.
+    expect(screen.queryByRole("button", { name: /^Applied/ })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Dismissed (3)" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
-    expect(lastList().getAll("status")).toEqual(["new", "saved", "applied"]);
+    expect(lastList().getAll("status")).toEqual(["new", "saved"]);
     expect(lastList().get("sort")).toBe("deadline");
   });
 
@@ -46,10 +48,8 @@ describe("DashboardPage", () => {
     renderApp();
     await screen.findByText("3 roles");
     await userEvent.click(screen.getByRole("button", { name: "Dismissed (3)" }));
-    await waitFor(() =>
-      expect(lastList().getAll("status")).toEqual(["new", "saved", "applied", "dismissed"]),
-    );
-    expect(probe.location?.search).toBe("?status=new%2Csaved%2Capplied%2Cdismissed");
+    await waitFor(() => expect(lastList().getAll("status")).toEqual(["new", "saved", "dismissed"]));
+    expect(probe.location?.search).toBe("?status=new%2Csaved%2Cdismissed");
   });
 
   it("filters by source, project type and search, and sorts", async () => {
@@ -86,13 +86,27 @@ describe("DashboardPage", () => {
     const card = (await screen.findByRole("heading", { name: /Bright Side Soda/ })).closest(
       "article",
     )!;
-    await userEvent.click(within(card).getByRole("radio", { name: "Applied" }));
+    await userEvent.click(within(card).getByRole("radio", { name: "Saved" }));
     const patch = api.calls.find((c) => c.method === "PATCH")!;
     expect(patch.path).toBe("/matches/1");
-    expect(patch.body).toEqual({ status: "applied" });
-    expect(within(card).getByRole("radio", { name: "Applied" })).toHaveAttribute(
+    expect(patch.body).toEqual({ status: "saved" });
+    expect(within(card).getByRole("radio", { name: "Saved" })).toHaveAttribute(
       "aria-checked",
       "true",
+    );
+  });
+
+  it("moves a role off Matches when it's marked applied", async () => {
+    renderApp();
+    const card = (await screen.findByRole("heading", { name: /Bright Side Soda/ })).closest(
+      "article",
+    )!;
+    // The mock API ignores the status filter, so take the role out as the server would.
+    api.state.matches = api.state.matches.filter((m) => m.id !== 1);
+    await userEvent.click(within(card).getByRole("radio", { name: "Applied" }));
+    expect(api.calls.find((c) => c.method === "PATCH")!.body).toEqual({ status: "applied" });
+    await waitFor(() =>
+      expect(screen.queryByRole("heading", { name: /Bright Side Soda/ })).not.toBeInTheDocument(),
     );
   });
 
@@ -100,6 +114,29 @@ describe("DashboardPage", () => {
     renderApp();
     await userEvent.click(await screen.findByRole("link", { name: "Bright Side Soda" }));
     expect(probe.location?.pathname).toBe("/casting-calls/100");
+  });
+});
+
+describe("Applied page", () => {
+  it("lists applied roles, latest application first, with no status tiles", async () => {
+    api.state.matches = [
+      makeMatch({ id: 3, status: "applied", applied_at: "2026-11-28T15:00:00Z" }),
+    ];
+    renderApp("/applied");
+    const card = (await screen.findByRole("heading", { name: /Bright Side Soda/ })).closest(
+      "article",
+    )!;
+    expect(lastList().getAll("status")).toEqual(["applied"]);
+    expect(lastList().get("sort")).toBe("applied");
+    expect(screen.queryByRole("group", { name: "Show statuses" })).not.toBeInTheDocument();
+    expect(within(card).getByText("Applied", { selector: "dt" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Applied" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("says where applied roles come from when there are none", async () => {
+    api.state.matches = [];
+    renderApp("/applied");
+    expect(await screen.findByText(/Roles you mark as Applied/)).toBeInTheDocument();
   });
 });
 

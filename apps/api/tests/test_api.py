@@ -1,5 +1,6 @@
 """Endpoint tests for profile, casting calls, matches and admin (logged-in client)."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -305,6 +306,21 @@ def test_sort_by_posted(client, matched):
     known = [p for p in posted if p is not None]
     assert known == sorted(known, reverse=True)
     assert posted[: len(known)] == known  # unknown posting dates last
+
+
+def test_sort_by_applied_puts_latest_application_first(client, db, matched):
+    first, second = matched[0]["id"], matched[1]["id"]
+    for match_id in (first, second):
+        client.patch(f"/matches/{match_id}", json={"status": "applied"})
+    # Both PATCHes can land in the same clock tick; pin the times so the order is certain.
+    db.get(SavedMatch, first).applied_at = datetime(2026, 11, 1, tzinfo=UTC)
+    db.get(SavedMatch, second).applied_at = datetime(2026, 11, 20, tzinfo=UTC)
+    db.commit()
+    ids = [
+        m["id"]
+        for m in client.get("/matches", params={"status": "applied", "sort": "applied"}).json()
+    ]
+    assert ids == [second, first]
 
 
 def test_unknown_sort_is_rejected(client, matched):

@@ -62,14 +62,17 @@ when two sources list it (see `TODOS.md`).
   - Single-password login: scrypt hash, JWT session cookie, rate-limited.
   - Endpoints for profile, casting calls, matches, and admin (needs-attention list and
     reprocess). Matches can be filtered by status, source, project type and a text
-    search, sorted by deadline, match date or posting date, and summarized as counts
-    per status.
+    search, sorted by deadline, match date, posting date or application date, and
+    summarized as counts per status.
 - **Frontend (`apps/web`, React)**
   - Login page and a matches dashboard: one card per matched role with source, project
     type, ages, location, pay and deadline, and a New / Saved / Applied / Dismissed
     control per card.
-  - Status tiles with counts (click to show or hide a status), source and project-type
-    filters, search, and sorting. Filters live in the URL, so a refresh keeps the view.
+  - Matches lists roles still awaiting a decision (New and Saved; Dismissed on request),
+    with status tiles and counts. Marking a role Applied moves it to the Applied page,
+    which lists applications newest first with the date applied.
+  - Source and project-type filters, search, and sorting on both pages. Filters live in
+    the URL, so a refresh keeps the view.
   - Casting-call page: description, every role with its apply link, status and a note.
   - Profile page (saving re-runs matching) and a "Needs attention" page listing failed,
     partial and unverified emails, with reprocessing.

@@ -3,7 +3,7 @@
 export const MATCH_STATUSES = ["new", "saved", "applied", "dismissed"] as const;
 export type MatchStatus = (typeof MATCH_STATUSES)[number];
 
-export const MATCH_SORTS = ["deadline", "matched", "posted"] as const;
+export const MATCH_SORTS = ["applied", "deadline", "matched", "posted"] as const;
 export type MatchSort = (typeof MATCH_SORTS)[number];
 
 export interface Role {

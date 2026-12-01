@@ -8,6 +8,7 @@ import styles from "./AppHeader.module.css";
 const LEGEND = ["casting_networks", "backstage", "actors_access"];
 const NAV = [
   ["/", "Matches"],
+  ["/applied", "Applied"],
   ["/profile", "Profile"],
   ["/media", "Media"],
   ["/admin", "Needs attention"],

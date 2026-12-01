@@ -20,7 +20,9 @@ export function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<DashboardPage />} />
+        {/* Keyed so switching tabs starts the page fresh, search box included. */}
+        <Route index element={<DashboardPage key="matches" view="matches" />} />
+        <Route path="applied" element={<DashboardPage key="applied" view="applied" />} />
         <Route path="casting-calls/:id" element={<CastingCallPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="media" element={<MediaPage />} />

@@ -8,10 +8,18 @@ import { FiltersPanel } from "../components/matches/FiltersPanel";
 import { MatchCard } from "../components/matches/MatchCard";
 import { StatusTiles } from "../components/matches/StatusTiles";
 import { useUpdateMatch } from "../hooks/useUpdateMatch";
-import { readState, toggle, writeState, type DashboardState } from "../lib/filters";
+import {
+  readState,
+  toggle,
+  VIEWS,
+  writeState,
+  type DashboardState,
+  type ViewName,
+} from "../lib/filters";
 import styles from "./DashboardPage.module.css";
 
 const SORT_LABELS: Record<MatchSort, string> = {
+  applied: "Applied most recently",
   deadline: "Deadline soonest",
   matched: "Newest matches",
   posted: "Recently posted",
@@ -19,16 +27,19 @@ const SORT_LABELS: Record<MatchSort, string> = {
 
 const SEARCH_DELAY_MS = 250;
 
-export function DashboardPage() {
+/** The list of matched roles: "matches" for roles awaiting a decision, "applied" for the
+ * ones already applied to. */
+export function DashboardPage({ view: viewName = "matches" }: { view?: ViewName }) {
+  const view = VIEWS[viewName];
   const [params, setParams] = useSearchParams();
-  const state = readState(params);
+  const state = readState(params, view);
   const { filters, sort } = state;
   // Phones only: the filters panel starts folded away under a button.
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const update = (patch: Partial<DashboardState["filters"]> & { sort?: MatchSort }) => {
     const { sort: nextSort = sort, ...filterPatch } = patch;
-    setParams(writeState({ filters: { ...filters, ...filterPatch }, sort: nextSort }), {
+    setParams(writeState({ filters: { ...filters, ...filterPatch }, sort: nextSort }, view), {
       replace: true,
     });
   };
@@ -76,11 +87,14 @@ export function DashboardPage() {
     <>
       <main className={styles.layout}>
         <aside className={styles.sidebar}>
-          <StatusTiles
-            counts={summary.data?.status_counts}
-            selected={filters.statuses}
-            onToggle={(status) => update({ statuses: toggle(filters.statuses, status) })}
-          />
+          {view.statuses.length > 1 && (
+            <StatusTiles
+              statuses={view.statuses}
+              counts={summary.data?.status_counts}
+              selected={filters.statuses}
+              onToggle={(status) => update({ statuses: toggle(filters.statuses, status) })}
+            />
+          )}
           <button
             type="button"
             className={styles.filtersToggle}
@@ -109,7 +123,7 @@ export function DashboardPage() {
             <p id="results-count" className={styles.count} aria-live="polite">
               {shownTotal === null
                 ? "Loading…"
-                : `${shownTotal} ${shownTotal === 1 ? "role" : "roles"}`}
+                : `${shownTotal} ${shownTotal === 1 ? "role" : "roles"}${viewName === "applied" ? " applied" : ""}`}
             </p>
             <label className="visually-hidden" htmlFor="sort">
               Sort
@@ -120,9 +134,9 @@ export function DashboardPage() {
               value={sort}
               onChange={(e) => update({ sort: e.target.value as MatchSort })}
             >
-              {Object.entries(SORT_LABELS).map(([value, label]) => (
+              {view.sorts.map((value) => (
                 <option key={value} value={value}>
-                  Sort: {label}
+                  Sort: {SORT_LABELS[value]}
                 </option>
               ))}
             </select>
@@ -149,6 +163,10 @@ export function DashboardPage() {
             </p>
           ) : list.isPending ? (
             <p className={styles.notice}>Loading roles…</p>
+          ) : matches.length === 0 && viewName === "applied" && params.size === 0 ? (
+            <p className={styles.notice}>
+              Nothing here yet. Roles you mark as Applied on the Matches page show up here.
+            </p>
           ) : matches.length === 0 ? (
             <p className={styles.notice}>
               No roles match these filters.{" "}
@@ -170,6 +188,7 @@ export function DashboardPage() {
                   key={match.id}
                   match={match}
                   updating={setStatus.isPending && setStatus.variables?.id === match.id}
+                  showAppliedDate={viewName === "applied"}
                   onStatusChange={(status) => setStatus.mutate({ id: match.id, patch: { status } })}
                 />
               ))}
